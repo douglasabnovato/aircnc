@@ -1,4 +1,4 @@
-> **Projeto de estudo.** No ar desde 09/11/2026, no plano gratuito do Render (conferido em 12/11/2026: site e API responderam 200). Detalhes em [docs/AVALIACAO.md](docs/AVALIACAO.md) e próximos passos em [docs/PLANO-ESTRATEGICO.md](docs/PLANO-ESTRATEGICO.md).
+> **Projeto de estudo.** No ar desde 09/11/2026, no plano gratuito do Render (conferido com `curl` em 11/12/2026: site e API responderam 200). Detalhes em [docs/AVALIACAO.md](docs/AVALIACAO.md) e próximos passos em [docs/PLANO-ESTRATEGICO.md](docs/PLANO-ESTRATEGICO.md).
 
 <h1 align="center">
     <img alt="Aircnc" title="#Aircnc" src=".github/logo.png" width="250px" />
@@ -27,28 +27,28 @@ Um módulo para a empresa cadastrar seus espaços. E o outro módulo para quem e
 
 ## 🌐 Publicação
 
-- No ar desde 09/11/2026: site em <https://aircnc-web.onrender.com> e API em <https://aircnc-api-45yf.onrender.com/health> (conferidos em 12/11/2026, HTTP 200). No plano gratuito, a API dorme após 15 min: o primeiro acesso pode levar cerca de um minuto. Entre 31/10 e 09/11/2026 o projeto ficou fora do ar.
+- No ar desde 09/11/2026: site em <https://aircnc-web.onrender.com> e API em <https://aircnc-api-45yf.onrender.com/health> (conferidos com `curl` em 11/12/2026, HTTP 200; a API levou cerca de 22 s para acordar). No plano gratuito, a API dorme após 15 min: o primeiro acesso pode levar cerca de um minuto. Entre 31/10 e 09/11/2026 o projeto ficou fora do ar.
 - Passo a passo do deploy: [docs/DEPLOY.md](docs/DEPLOY.md). O app mobile não é publicado: roda no Expo Go apontando para a API.
 
 App móvel: Expo 57, React Native 0.86. O CI instala, testa e empacota para Android.
 
 - Limites do plano gratuito: a API dorme após 15 min sem acesso (cerca de 1 min para acordar) e as imagens enviadas ficam em disco temporário.
 
-## Estado e próximos passos (ciclo de 07/11/2026)
+## Estado e próximos passos (revisto em 11/12/2026)
 
-Projeto de estudo (N1): 10 de 10 critérios aplicáveis atendidos. Finalizado: sim. Em 16/11/2026, o Dependabot tinha 3 alertas no app móvel: 1 corrigido na sprint-19 e 2 aceitos na [ADR-06](docs/adr/0006-aceitar-alertas-de-desenvolvimento-do-dependabot.md), porque ficam nas ferramentas de build e de teste e não entram no app. No ar em <https://aircnc-web.onrender.com>; a `master` é protegida (PR e CI obrigatórios).
+Projeto de estudo (N1): 10 de 10 critérios aplicáveis atendidos. Finalizado: sim. Em 16/11/2026, o Dependabot tinha 3 alertas no app móvel: 1 corrigido na sprint-19, na `master` desde 19/11/2026, e 2 aceitos na [ADR-06](docs/adr/0006-aceitar-alertas-de-desenvolvimento-do-dependabot.md), porque ficam nas ferramentas de build e de teste e não entram no app. No ar em <https://aircnc-web.onrender.com>; a `master` é protegida (PR e CI obrigatórios).
 
 **O que foi feito**
 - Segurança da versão 2.0: senha do banco fora do código, token assinado e upload limitado (#82).
 - API sem alerta alto: `zod` 4 (#85). App sem alerta alto na sprint de 09/11/2026: `expo` 57.0.32, que não traz mais o `zod` 3. O alerta do Dependabot fecha quando a mudança chegar à `master`; a #90 foi fechada em 18/11/2026 (o alerta alto saiu; a migração do SDK ficou na #97).
 - Fluxo principal percorrido no navegador com Playwright: a empresa cadastra o spot, recebe o pedido em tempo real e aprova (#92). Roda no CI, no job `e2e`.
-- A API recusa aprovar duas reservas no mesmo spot e data, e o MongoDB tem um índice para o caso de dois cliques ao mesmo tempo (#91). O índice ganhou teste com um MongoDB em memória na sprint de 19/11/2026 (#100, PR #115).
+- A API recusa aprovar duas reservas no mesmo spot e data, e o MongoDB tem um índice para o caso de dois cliques ao mesmo tempo (#91). O índice ganhou teste com um MongoDB em memória (#100, PR #115).
 - `npm run demo` sobe a API sem MongoDB, com dados em memória.
+- Na `master` desde 19/11/2026 ([PR #116](https://github.com/douglasabnovato/aircnc/pull/116), commit `87254ae`, CI [run 44527862417](https://github.com/douglasabnovato/aircnc/actions/runs/44527862417) verde): #93 desconectar o tempo real quando o token expirar; #98 axe no teste de ponta a ponta; #100 testes do repositório do MongoDB e do índice de aprovação única (PR #115).
+- #88 Publicação no Render: os dois serviços ficaram no ar em 09/11/2026 pelo Blueprint (`render.yaml`). Site: <https://aircnc-web.onrender.com> · API: <https://aircnc-api-45yf.onrender.com/health>. O nome `aircnc-api.onrender.com` pertence a outra conta, por isso a API ganhou o sufixo `-45yf`. Plano gratuito: a API dorme após 15 min e as imagens enviadas no ar somem quando ela reinicia.
 
 **O que queremos fazer**
-- #88 Publicação no Render: os dois serviços ficaram no ar em 09/11/2026 pelo Blueprint (`render.yaml`). Site: <https://aircnc-web.onrender.com> · API: <https://aircnc-api-45yf.onrender.com/health>. O nome `aircnc-api.onrender.com` pertence a outra conta, por isso a API ganhou o sufixo `-45yf`. Plano gratuito: a API dorme após 15 min e as imagens enviadas no ar somem quando ela reinicia.
 - #97 Migrar o app para o Expo SDK 58. Em 18/11/2026 resta 1 alerta do Dependabot (`minimatch`, na [ADR-06](docs/adr/0006-aceitar-alertas-de-desenvolvimento-do-dependabot.md)); revisar nessa migração.
-- Na sprint de 19/11/2026 (PR #115), esperando o merge na `master`: #93 desconectar o tempo real quando o token expirar; #98 axe no teste de ponta a ponta; #100 testes do repositório do MongoDB e do índice de aprovação única.
 
 **Onde está a documentação**
 - Estado e critérios: [docs/MVP.md](docs/MVP.md)
