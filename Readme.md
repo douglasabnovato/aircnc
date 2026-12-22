@@ -36,7 +36,7 @@ App móvel: Expo 57, React Native 0.86. O CI instala, testa e empacota para Andr
 
 ## Estado e próximos passos (revisto em 11/12/2026)
 
-Projeto de estudo (N1): 10 de 10 critérios aplicáveis atendidos. Finalizado: sim. Em 16/11/2026, o Dependabot tinha 3 alertas no app móvel: 1 corrigido na sprint-19, na `master` desde 19/11/2026, e 2 aceitos na [ADR-06](docs/adr/0006-aceitar-alertas-de-desenvolvimento-do-dependabot.md), porque ficam nas ferramentas de build e de teste e não entram no app. No ar em <https://aircnc-web.onrender.com>; a `master` é protegida (PR e CI obrigatórios).
+Projeto de estudo (N1): 9 de 10 critérios aplicáveis atendidos. Finalizado: não. Em 21/12/2026, o critério 9 voltou a Parcial: 24 alertas abertos do Dependabot sem decisão (20 de produção e 4 de desenvolvimento; 2 críticos). Em 16/11/2026, o Dependabot tinha 3 alertas no app móvel: 1 corrigido na sprint-19, na `master` desde 19/11/2026, e 2 aceitos na [ADR-06](docs/adr/0006-aceitar-alertas-de-desenvolvimento-do-dependabot.md), porque ficam nas ferramentas de build e de teste e não entram no app. No ar em <https://aircnc-web.onrender.com>; a `master` é protegida (PR e CI obrigatórios).
 
 **O que foi feito**
 - Segurança da versão 2.0: senha do banco fora do código, token assinado e upload limitado (#82).
@@ -48,7 +48,7 @@ Projeto de estudo (N1): 10 de 10 critérios aplicáveis atendidos. Finalizado: s
 - #88 Publicação no Render: os dois serviços ficaram no ar em 09/11/2026 pelo Blueprint (`render.yaml`). Site: <https://aircnc-web.onrender.com> · API: <https://aircnc-api-45yf.onrender.com/health>. O nome `aircnc-api.onrender.com` pertence a outra conta, por isso a API ganhou o sufixo `-45yf`. Plano gratuito: a API dorme após 15 min e as imagens enviadas no ar somem quando ela reinicia.
 
 **O que queremos fazer**
-- #97 Migrar o app para o Expo SDK 58. Em 18/11/2026 resta 1 alerta do Dependabot (`minimatch`, na [ADR-06](docs/adr/0006-aceitar-alertas-de-desenvolvimento-do-dependabot.md)); revisar nessa migração.
+- #97 Migrar o app para o Expo SDK 58. Em 18/11/2026 restava 1 alerta do Dependabot (`minimatch`, na [ADR-06](docs/adr/0006-aceitar-alertas-de-desenvolvimento-do-dependabot.md)); revisar nessa migração.
 
 **Onde está a documentação**
 - Estado e critérios: [docs/MVP.md](docs/MVP.md)
