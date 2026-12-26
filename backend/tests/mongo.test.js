@@ -96,6 +96,22 @@ describe("reservas com o repositório do MongoDB", () => {
   });
 });
 
+describe("resposta única e consultas", () => {
+  test("aceitar e rejeitar em paralelo grava só uma resposta; dev e dono veem o resultado", async () => {
+    const owner = await login("dona@resposta.test");
+    const dev = await login("dev@resposta.test");
+    const spotId = await newSpot(owner, "Resposta");
+    const { body } = await book(dev, spotId, "21/10/2026");
+    const respostas = await Promise.all([repos.bookings.setApproved(body._id, true), repos.bookings.setApproved(body._id, false)]);
+    assert.equal(respostas.filter(Boolean).length, 1);
+    const valeu = respostas.find(Boolean).approved;
+    const minhas = await request(app).get("/bookings/mine").set("Authorization", `Bearer ${dev}`);
+    assert.deepEqual(minhas.body.map((b) => [b._id, b.approved]), [[body._id, valeu]]);
+    const aprovadas = await request(app).get("/bookings/approved").set("Authorization", `Bearer ${owner}`);
+    assert.equal(aprovadas.body.length, valeu ? 1 : 0);
+  });
+});
+
 describe("índice de aprovação única", () => {
   test("o banco recusa a segunda aprovação mesmo sem a checagem da API (erro 11000 vira DUPLICATE)", async () => {
     const owner = await login("dona@indice.test");

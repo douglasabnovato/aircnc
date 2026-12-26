@@ -34,6 +34,8 @@ flowchart TB
 | POST | /spots | Bearer | 201 spot (multipart `thumbnail`) |
 | GET | /dashboard | Bearer | meus spots |
 | GET | /bookings/pending | Bearer | pedidos pendentes dos meus spots |
+| GET | /bookings/approved | Bearer | reservas aprovadas nos meus spots, de hoje em diante |
+| GET | /bookings/mine | Bearer | reservas que eu pedi, com a resposta (até 50) |
 | POST | /spots/:id/bookings | Bearer | 201 reserva; 409 duplicada |
 | POST | /bookings/:id/approvals \| /rejections | Bearer (dono) | reserva; 403 / 409 |
 
@@ -45,7 +47,7 @@ Eventos Socket.IO: `booking_request` (para o dono) e `booking_response` (para o 
 |---|---|---|
 | users | email | único |
 | spots | thumbnail, company, price, techs, techsLower, user | user, techsLower |
-| bookings | date (AAAA-MM-DD), approved (null/true/false), user, spot | único (user, spot, date) |
+| bookings | date (AAAA-MM-DD), approved (null/true/false), user, spot | único (user, spot, date) e, entre as aprovadas, único (spot, date) |
 
 ## 4. ADRs
 

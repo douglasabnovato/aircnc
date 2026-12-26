@@ -1,11 +1,12 @@
 /* Tela de entrada: e-mail e senha da empresa (e-mail novo cria a conta) */
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { api } from "../../lib/api";
 import { saveSession } from "../../lib/session";
 
 export default function Login() {
   const navigate = useNavigate();
+  const expired = Boolean(useLocation().state?.expired);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -30,6 +31,7 @@ export default function Login() {
   return (
     <>
       <h1 className="lead">Ofereça <strong>spots</strong> para programadores e encontre <strong>talentos</strong> para sua empresa.</h1>
+      {expired && !error && <p className="notice" role="status">Sua sessão venceu. Entre de novo para continuar.</p>}
       <form onSubmit={handleSubmit} noValidate>
         <label htmlFor="email">E-MAIL *</label>
         <input id="email" type="email" autoComplete="email" required placeholder="Seu melhor e-mail" value={email}
@@ -37,6 +39,7 @@ export default function Login() {
         <label htmlFor="password">SENHA * <small>(mínimo 8 caracteres; no primeiro acesso ela cria a conta)</small></label>
         <input id="password" type="password" autoComplete="current-password" required minLength={8} maxLength={72} value={password}
           onChange={(e) => setPassword(e.target.value)} aria-invalid={Boolean(error)} aria-describedby={error ? "login-error" : undefined} />
+        <p className="hint">Projeto de estudo: use um e-mail fictício. O e-mail de quem pede reserva aparece para a empresa.</p>
         {error && <p id="login-error" className="error" role="alert">{error}</p>}
         <button className="btn" type="submit" disabled={busy}>{busy ? "Entrando…" : "Entrar"}</button>
       </form>

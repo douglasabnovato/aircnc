@@ -68,6 +68,7 @@ test("empresa cadastra spot e responde aos pedidos pelo toque", async ({ page, r
       await expect(alvo).toBeInViewport({ ratio: 1 });
     }
     await pedido.getByRole("button", { name: botao }).tap();
+    if (botao === "REJEITAR") await pedido.getByRole("button", { name: "CONFIRMAR REJEIÇÃO" }).tap();
     await expect(page.getByRole("status").filter({ hasText: aviso })).toBeAttached();
     await expect(pedido).toHaveCount(0);
   }

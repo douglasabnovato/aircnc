@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import App from "../App";
 import { validateSpot } from "../pages/New";
+import { parsePrice } from "../lib/format";
 
 /* Socket falso: guarda os handlers para o teste disparar eventos do servidor */
 const socketHandlers = {};
@@ -15,7 +16,7 @@ beforeEach(() => {
   cleanup();
   for (const ev of Object.keys(socketHandlers)) delete socketHandlers[ev];
   localStorage.clear();
-  routes = {};
+  routes = { "GET /bookings/approved": [200, []] };
   globalThis.fetch = vi.fn(async (url, opts = {}) => {
     const key = `${opts.method || "GET"} ${new URL(url).pathname}`;
     const [status, body] = routes[key] || [404, { errors: ["Rota não encontrada."] }];
@@ -66,7 +67,7 @@ describe("painel", () => {
     expect(pedido.textContent).toContain("10/10/2026");
     expect(screen.getByText(/R\$\s?79,90\/dia/)).toBeTruthy();
     await userEvent.click(within(pedido).getByRole("button", { name: "ACEITAR" }));
-    expect(screen.queryByText("dev@gmail.com")).toBeNull();
+    await vi.waitFor(() => expect(screen.queryByText("dev@gmail.com")).toBeNull());
     expect(screen.getByRole("status").textContent).toBe("Reserva aprovada.");
   });
 
@@ -79,6 +80,61 @@ describe("painel", () => {
     await userEvent.click(within(pedido).getByRole("button", { name: "ACEITAR" }));
     expect((await screen.findByRole("alert")).textContent).toMatch(/Já existe uma reserva aprovada/);
     expect(screen.getByText("outro@gmail.com")).toBeTruthy();
+  });
+});
+
+describe("respostas no painel", () => {
+  const pedido = (id, email) => ({ _id: id, date: "2026-10-10", user: { email }, spot: { company: "Loggi" } });
+  beforeEach(() => {
+    localStorage.setItem("aircnc.session", JSON.stringify({ token: "t", email: "rh@loggi.com" }));
+    routes["GET /dashboard"] = [200, []];
+    routes["GET /bookings/pending"] = [200, [pedido("b1", "dev@gmail.com")]];
+  });
+
+  it("rejeitar pede confirmação, e cancelar não envia nada", async () => {
+    routes["POST /bookings/b1/rejections"] = [200, { _id: "b1", approved: false }];
+    renderAt("/dashboard");
+    await userEvent.click(await screen.findByRole("button", { name: "REJEITAR" }));
+    expect(screen.getByText(/Rejeitar é definitivo/)).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: "CANCELAR" }));
+    expect(globalThis.fetch.mock.calls.some(([u]) => String(u).includes("rejections"))).toBe(false);
+    await userEvent.click(screen.getByRole("button", { name: "REJEITAR" }));
+    await userEvent.click(screen.getByRole("button", { name: "CONFIRMAR REJEIÇÃO" }));
+    expect(await screen.findByText("Reserva rejeitada.")).toBeTruthy();
+    expect(screen.queryByText("dev@gmail.com")).toBeNull();
+  });
+
+  it("reserva aprovada aparece em Próximas reservas", async () => {
+    routes["GET /bookings/pending"] = [200, []];
+    routes["GET /bookings/approved"] = [200, [pedido("b9", "vem@gmail.com")]];
+    renderAt("/dashboard");
+    const lista = (await screen.findByRole("heading", { name: "Próximas reservas" })).closest("section");
+    expect(lista.textContent).toContain("10/10/2026 · Loggi · vem@gmail.com");
+  });
+
+  it("ao reconectar, busca o pedido que chegou durante a queda", async () => {
+    renderAt("/dashboard");
+    await screen.findByText("dev@gmail.com");
+    routes["GET /bookings/pending"] = [200, [pedido("b1", "dev@gmail.com"), pedido("b2", "novo@gmail.com")]];
+    act(() => socketHandlers.connect());
+    expect(await screen.findByText("novo@gmail.com")).toBeTruthy();
+  });
+
+  it("sessão vencida ao responder leva ao login com a explicação", async () => {
+    routes["POST /bookings/b1/approvals"] = [401, { errors: ["Sessão expirada. Entre novamente."] }];
+    renderAt("/dashboard");
+    await userEvent.click(await screen.findByRole("button", { name: "ACEITAR" }));
+    expect(await screen.findByText(/Sua sessão venceu/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Entrar" })).toBeTruthy();
+  });
+
+  it("falha ao carregar oferece nova tentativa", async () => {
+    routes["GET /dashboard"] = [500, { errors: ["Erro interno. Tente novamente."] }];
+    renderAt("/dashboard");
+    const botao = await screen.findByRole("button", { name: "Tentar de novo" });
+    routes["GET /dashboard"] = [200, []];
+    await userEvent.click(botao);
+    expect(await screen.findByText(/ainda não cadastrou spots/)).toBeTruthy();
   });
 });
 
@@ -119,6 +175,13 @@ describe("cadastro de spot", () => {
     expect(validateSpot({ thumbnail: img, company: "A", techs: "Go", price: "79,90" })).toBe("");
   });
 });
+describe("valor da diária", () => {
+  it("lê o formato brasileiro: ponto de milhar não vira centavo", () => {
+    expect(["1.500", "1.500,00", "R$ 1.500", "79,90", "79.90", "80"].map(parsePrice)).toEqual([1500, 1500, 1500, 79.9, 79.9, 80]);
+    expect(["abc", "1.50.0", "-5", ""].every((t) => Number.isNaN(parsePrice(t)))).toBe(true);
+  });
+});
+
 describe("falha de rede", () => {
   const offline = () => { globalThis.fetch = vi.fn(async () => { throw new TypeError("Failed to fetch"); }); };
 

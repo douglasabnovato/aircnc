@@ -148,7 +148,7 @@ Esse projeto foi desenvolvido com as seguintes tecnologias:
 - [x] Reserva e aprovação voltaram a funcionar; pedidos pendentes aparecem mesmo após recarregar
 - [x] Upload só de imagens até 2 MB; tempo real autenticado (cada um recebe só os próprios avisos)
 - [x] Web em Vite 8 + React 18, acessível (WCAG AA); app em Expo SDK 57 + React Navigation 7
-- [x] 17 testes automatizados (API, tempo real e web)
+- [x] Testes automatizados (API, tempo real e web)
 
 Detalhes em [docs/ANALISE.md](docs/ANALISE.md), [docs/ARQUITETURA.md](docs/ARQUITETURA.md) e [docs/PLANO-DE-ACAO.md](docs/PLANO-DE-ACAO.md).
 

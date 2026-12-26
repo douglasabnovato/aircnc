@@ -6,6 +6,13 @@ export function priceLabel(price) {
   return price ? `${brl.format(price)}/dia` : "GRATUITO";
 }
 
+/* Valor digitado em reais → número: "1.500" e "1.500,00" são mil e quinhentos; "79,90" e "79.90" são 79,9. Texto inválido → NaN */
+export function parsePrice(text) {
+  const s = String(text).trim().replace(/^R\$\s*/i, "");
+  if (/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(s)) return Number(s.replaceAll(".", "").replace(",", "."));
+  return /^\d+([.,]\d{1,2})?$/.test(s) ? Number(s.replace(",", ".")) : NaN;
+}
+
 /* "2026-10-05" → "05/10/2026" */
 export function dateBR(iso) {
   const [y, m, d] = String(iso).split("-");

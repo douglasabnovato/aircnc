@@ -5,7 +5,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { api, splitTechs } from "../lib/api";
 import logo from "../assets/logo.png";
 
-export default function Login({ navigation }) {
+export default function Login({ navigation, route }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [techs, setTechs] = useState("");
@@ -51,6 +51,7 @@ export default function Login({ navigation }) {
         <TextInput style={styles.input} accessibilityLabelledBy="lbl-techs" accessibilityLabel="Tecnologias de interesse, separadas por vírgula"
           placeholder="Ex.: React, Node" placeholderTextColor="#767676" autoCapitalize="words" autoCorrect={false}
           value={techs} onChangeText={setTechs} />
+        {route?.params?.notice && !error ? <Text style={styles.notice} accessibilityRole="alert">{route.params.notice}</Text> : null}
         {error ? <Text style={styles.error} accessibilityRole="alert">{error}</Text> : null}
         <TouchableOpacity onPress={handleSubmit} style={styles.button} disabled={busy} accessibilityRole="button" accessibilityState={{ busy }}>
           {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Encontrar spots</Text>}
@@ -65,6 +66,7 @@ const styles = StyleSheet.create({
   form: { alignSelf: "stretch", paddingHorizontal: 30, marginTop: 30 },
   label: { fontWeight: "bold", color: "#444", marginBottom: 8 },
   input: { borderWidth: 1, borderColor: "#767676", paddingHorizontal: 20, fontSize: 16, color: "#444", height: 48, marginBottom: 20, borderRadius: 2 },
+  notice: { color: "#444", fontWeight: "bold", marginBottom: 12 },
   error: { color: "#b3261e", marginBottom: 12 },
   button: { height: 48, backgroundColor: "#c7383a", justifyContent: "center", alignItems: "center", borderRadius: 2 },
   buttonText: { color: "#FFF", fontWeight: "bold", fontSize: 16 },

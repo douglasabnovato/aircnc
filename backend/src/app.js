@@ -101,6 +101,18 @@ function createApp({ repos, config, notify = () => undefined, today = v.todayBR 
     res.json(list.filter(Boolean).map(publicBooking));
   });
 
+  /* Reservas aprovadas de hoje em diante nos meus spots: quem vem e quando */
+  app.get("/bookings/approved", auth, async (req, res) => {
+    const mine = await repos.spots.byOwner(req.userId);
+    const list = mine.length ? await repos.bookings.approvedForSpots(mine.map((s) => s._id), today()) : [];
+    res.json(list.filter(Boolean).map(publicBooking));
+  });
+
+  /* Reservas que eu pedi, com a resposta: quem estava com o app fechado também fica sabendo */
+  app.get("/bookings/mine", auth, async (req, res) => {
+    res.json((await repos.bookings.byUser(req.userId)).filter(Boolean).map(publicBooking));
+  });
+
   app.post("/spots/:spot_id/bookings", auth, async (req, res) => {
     const data = parse(v.booking(today()), req.body, res);
     if (!data) return;
@@ -133,6 +145,8 @@ function createApp({ repos, config, notify = () => undefined, today = v.todayBR 
       if (err.code === "DUPLICATE") return res.status(409).json({ errors: ["Já existe uma reserva aprovada para este spot nesta data."] });
       throw err;
     }
+    /* Outra resposta chegou no mesmo instante: vale a primeira */
+    if (!updated) return res.status(409).json({ errors: ["Esta reserva já foi respondida."] });
     notify(String(booking.user._id), "booking_response", publicBooking(updated));
     res.json(publicBooking(updated));
   };
@@ -144,6 +158,7 @@ function createApp({ repos, config, notify = () => undefined, today = v.todayBR 
   /* Erro inesperado: registra no servidor e responde sem detalhes internos */
   app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
     if (err.type === "entity.parse.failed") return res.status(400).json({ errors: ["JSON inválido."] });
+    if (err.type === "entity.too.large") return res.status(413).json({ errors: ["O pedido passou do tamanho aceito."] });
     if (err.status === 404 || err.statusCode === 404) return res.status(404).json({ errors: ["Arquivo não encontrado."] });
     console.error(err);
     return res.status(500).json({ errors: ["Erro interno. Tente novamente."] });
