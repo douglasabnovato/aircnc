@@ -10,8 +10,9 @@ const { loadConfig } = require("../src/config");
 const { createMemoryRepos } = require("../src/repositories/memory");
 const { semear, EMPRESA, EXEMPLOS } = require("../src/demo");
 
-test("a demonstração lista os espaços de exemplo, serve as imagens e deixa a empresa entrar", async () => {
+test("a demonstração lista os espaços de exemplo, serve as imagens e deixa a empresa entrar", async (t) => {
   const uploadDir = fs.mkdtempSync(path.join(os.tmpdir(), "aircnc-demo-teste-"));
+  t.after(() => fs.rmSync(uploadDir, { recursive: true, force: true }));
   const repos = createMemoryRepos();
   const app = createApp({ repos, config: { ...loadConfig({}), uploadDir }, notify: () => undefined });
   await semear(repos, uploadDir);

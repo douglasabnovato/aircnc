@@ -6,10 +6,10 @@ export function priceLabel(price) {
   return price ? `${brl.format(price)}/dia` : "GRATUITO";
 }
 
-/* Valor digitado em reais → número: "1.500" e "1.500,00" são mil e quinhentos; "79,90" e "79.90" são 79,9. Texto inválido → NaN */
+/* Valor digitado em reais → número: "1.500" e "1.500,00" são mil e quinhentos; "79,90" e "79.90" são 79,9. "0.500" e outro texto inválido → NaN */
 export function parsePrice(text) {
   const s = String(text).trim().replace(/^R\$\s*/i, "");
-  if (/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(s)) return Number(s.replaceAll(".", "").replace(",", "."));
+  if (/^[1-9]\d{0,2}(\.\d{3})+(,\d{1,2})?$/.test(s)) return Number(s.replaceAll(".", "").replace(",", "."));
   return /^\d+([.,]\d{1,2})?$/.test(s) ? Number(s.replace(",", ".")) : NaN;
 }
 

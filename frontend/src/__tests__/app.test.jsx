@@ -178,7 +178,7 @@ describe("cadastro de spot", () => {
 describe("valor da diária", () => {
   it("lê o formato brasileiro: ponto de milhar não vira centavo", () => {
     expect(["1.500", "1.500,00", "R$ 1.500", "79,90", "79.90", "80"].map(parsePrice)).toEqual([1500, 1500, 1500, 79.9, 79.9, 80]);
-    expect(["abc", "1.50.0", "-5", ""].every((t) => Number.isNaN(parsePrice(t)))).toBe(true);
+    expect(["abc", "1.50.0", "0.500", "-5", ""].every((t) => Number.isNaN(parsePrice(t)))).toBe(true);
   });
 });
 
