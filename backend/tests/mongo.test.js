@@ -124,4 +124,36 @@ describe("índice de aprovação única", () => {
     assert.equal(rejeitada.approved, false, "rejeitar continua possível");
   });
 });
+
+describe("contas e spots no banco", () => {
+  test("conta antiga sem senha recebe a primeira senha uma vez só, mesmo com dois pedidos juntos", async () => {
+    const { insertedId } = await User.collection.insertOne({ email: "antiga@conta.test" });
+    const id = String(insertedId);
+    const ganhou = await Promise.all([repos.users.claim(id, "resumo-1"), repos.users.claim(id, "resumo-2")]);
+    assert.deepEqual([...ganhou].sort(), [false, true]);
+    const gravada = (await repos.users.findByEmail("antiga@conta.test")).passwordHash;
+    assert.equal(gravada, ganhou[0] ? "resumo-1" : "resumo-2");
+    assert.equal(await repos.users.claim(id, "resumo-3"), false);
+    assert.equal((await repos.users.findById(id)).passwordHash, gravada);
+    assert.equal(await repos.users.findById("id-invalido"), null);
+    await assert.rejects(repos.users.create("antiga@conta.test", "resumo"), (err) => err.code === "DUPLICATE");
+  });
+
+  test("busca por tecnologia ignora maiúsculas, traz o mais novo primeiro e não expõe o campo interno", async () => {
+    const dona = await repos.users.create("dona@spots.test", "resumo");
+    const outra = await repos.users.create("outra@spots.test", "resumo");
+    const novo = (company, techs, user) => repos.spots.create({ thumbnail: "a.png", company, techs, price: 10, user: user._id });
+    const primeiro = await novo("Primeiro", ["Haskell", "SQL"], dona);
+    await new Promise((ok) => setTimeout(ok, 5));
+    await novo("Segundo", ["haskell"], outra);
+    const achados = await repos.spots.byTech("HASKELL");
+    assert.deepEqual(achados.map((s) => s.company), ["Segundo", "Primeiro"]);
+    assert.ok(achados.every((s) => !("techsLower" in s) && !("__v" in s)));
+    assert.deepEqual(achados[1].techs, ["Haskell", "SQL"], "a escrita original fica");
+    assert.deepEqual(await repos.spots.byTech("cobol"), []);
+    assert.deepEqual((await repos.spots.byOwner(dona._id)).map((s) => s._id), [primeiro._id]);
+    assert.equal((await repos.spots.findById(primeiro._id)).company, "Primeiro");
+    assert.equal(await repos.spots.findById("id-invalido"), null);
+  });
+});
 /* Fim de mongo.test.js */
