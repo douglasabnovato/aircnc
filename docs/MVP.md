@@ -35,6 +35,7 @@ Fluxo principal percorrido no navegador com Playwright e job `e2e` no CI (#92); 
 
 ## Histórico
 
+- 25/12/2026, 21h49: correções compatíveis nos 3 `package-lock.json` e cartão de compartilhamento, só na branch de trabalho. Dos 25 alertas abertos, saem 19 quando isso chegar à `master`; ficam 4 do `mongodb`, que pedem o Mongoose 9, e 2 do `minimatch` do Expo (o nº 1204 está na ADR-06). O critério 9 segue Parcial.
 - 21/12/2026: 24 alertas abertos do Dependabot sem decisão (20 de produção e 4 de desenvolvimento; 2 críticos). Critério 9: Atende → Parcial. Resumo: 10 → 9 de 10; Finalizado: sim → não. O nº 1204 (`minimatch`) segue coberto pela ADR-06.
 - 11/12/2026: estado da `master` depois do PR #116 (19/11/2026, run 44527862417 com os 4 jobs verdes): critérios 8 e 11 citam o run da `master`; critério 7 com o site no ar (`curl` 200 em 11/12/2026), segue "Não se aplica (N1)". #93, #98, #100 e #88 fechadas. Situação e resumo sem mudança.
 
