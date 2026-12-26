@@ -5,8 +5,11 @@
 </h1> 
 
 <p align="center">
-  <img alt="Frontend" src=".github/aircnc.png" width="100%">
+  <img alt="Painel da empresa no computador: um pedido de reserva com os botões Aceitar e Rejeitar, e quatro espaços de exemplo com preço e tecnologias" src=".github/painel-computador-2026-12-26.jpg" width="620">
+  <img alt="O mesmo painel no celular, a 375 px, com o pedido no topo e os espaços em uma coluna" src=".github/painel-celular-2026-12-26.jpg" width="190">
 </p>
+
+*Telas de 26/12/2026, com os dados de exemplo do `npm run demo`. Mais telas em [Layout](#-layout).*
 
 ## 🧠 O que aprendi
 
@@ -34,9 +37,9 @@ App móvel: Expo 57, React Native 0.86. O CI instala, testa e empacota para Andr
 
 - Limites do plano gratuito: a API dorme após 15 min sem acesso (cerca de 1 min para acordar) e as imagens enviadas ficam em disco temporário.
 
-## Estado e próximos passos (revisto em 11/12/2026)
+## Estado e próximos passos (revisto em 26/12/2026)
 
-Projeto de estudo (N1): 9 de 10 critérios aplicáveis atendidos. Finalizado: não. Em 21/12/2026, o critério 9 voltou a Parcial: 24 alertas abertos do Dependabot sem decisão (20 de produção e 4 de desenvolvimento; 2 críticos). Em 16/11/2026, o Dependabot tinha 3 alertas no app móvel: 1 corrigido na sprint-19, na `master` desde 19/11/2026, e 2 aceitos na [ADR-06](docs/adr/0006-aceitar-alertas-de-desenvolvimento-do-dependabot.md), porque ficam nas ferramentas de build e de teste e não entram no app. No ar em <https://aircnc-web.onrender.com>; a `master` é protegida (PR e CI obrigatórios).
+Projeto de estudo (N1): 9 de 10 critérios aplicáveis atendidos. Finalizado: não. O critério 9 está Parcial, com 24 alertas do Dependabot sem decisão em 26/12/2026. Em 16/11/2026, o Dependabot tinha 3 alertas no app móvel: 1 corrigido na sprint-19 e 2 aceitos na [ADR-06](docs/adr/0006-aceitar-alertas-de-desenvolvimento-do-dependabot.md), porque ficam nas ferramentas de build e de teste e não entram no app. No ar em <https://aircnc-web.onrender.com>; a `master` é protegida (PR e CI obrigatórios).
 
 **O que foi feito**
 - Segurança da versão 2.0: senha do banco fora do código, token assinado e upload limitado (#82).
@@ -68,16 +71,14 @@ Esse projeto foi desenvolvido com as seguintes tecnologias:
 🎨 Aircnc - Web
 
 <p align="center" style="display: flex; align-items: flex-start; justify-content: center;">
-  <img alt="Aircnc" title="#Aircnc-Home" src="./.github/aircnc-home.jpg" width="400px">
-  <img alt="Aircnc" title="#Aircnc-New" src="./.github/aircnc-new-spot.jpg" width="400px">
-  <img alt="Aircnc" title="#Aircnc-Dashboard" src="./.github/aircnc-dashboard.jpg" width="400px">
+  <img alt="Entrada no computador: a chamada para oferecer spots e os campos e-mail e senha, sobre a ilustração de um escritório" src=".github/entrada-computador-2026-12-26.jpg" width="500px">
+  <img alt="Cadastro de spot no celular, a 375 px: imagem, empresa, tecnologias e valor da diária" src=".github/cadastro-celular-2026-12-26.jpg" width="190px">
 </p> 
 
 🚀 Aircnc - Ambiente em desenvolvimento
 
 <p align="center" style="display: flex; align-items: flex-start; justify-content: center;">
-  <img alt="Aircnc" title="#Aircnc-mongodb" src="./.github/aircnc-mongodb.jpg" width="400px">
-  <img alt="Aircnc" title="#Aircnc-ambiente" src="./.github/aircnc-ambiente.jpg" width="400px">
+  <img alt="Quatro terminais com o banco, a API e o site em desenvolvimento, em 2022" title="#Aircnc-ambiente" src="./.github/aircnc-ambiente.jpg" width="400px">
 </p> 
 
 #### Conhecendo a Omnistack 9.0
