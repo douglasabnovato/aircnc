@@ -4,7 +4,7 @@ Trechos que saíram do README em 25/12/2026, sem mudança no texto. O estado atu
 
 ## Estado e próximos passos (revisto em 11/12/2026)
 
-Projeto de estudo (N1): 9 de 10 critérios aplicáveis atendidos. Finalizado: não. Em 21/12/2026, o critério 9 voltou a Parcial: 24 alertas abertos do Dependabot sem decisão (20 de produção e 4 de desenvolvimento; 2 críticos). Em 16/11/2026, o Dependabot tinha 3 alertas no app móvel: 1 corrigido na sprint-19, na `master` desde 19/11/2026, e 2 aceitos na [ADR-06](adr/0006-aceitar-alertas-de-desenvolvimento-do-dependabot.md), porque ficam nas ferramentas de build e de teste e não entram no app. No ar em <https://aircnc-web.onrender.com>; a `master` é protegida (PR e CI obrigatórios).
+Projeto de estudo (N1): 9 de 10 critérios aplicáveis atendidos. Finalizado: não. Em 21/12/2026, o critério 9 voltou a Parcial: 24 alertas abertos do Dependabot sem decisão (20 de produção e 4 de desenvolvimento; 2 críticos). Em 16/11/2026, o Dependabot tinha 3 alertas no app móvel: 1 corrigido na sprint-19, na `master` desde 19/11/2026, e 2 registrados na [ADR-06](adr/0006-aceitar-alertas-de-desenvolvimento-do-dependabot.md), porque ficam nas ferramentas de build e de teste e não entram no app. No ar em <https://aircnc-web.onrender.com>; a `master` é protegida (PR e CI obrigatórios).
 
 **O que foi feito**
 - Segurança da versão 2.0: senha do banco fora do código, token assinado e upload limitado (#82).

@@ -1,6 +1,6 @@
 # ADR-06: Aceitar os alertas de desenvolvimento do Dependabot
 
-- **Status:** Aceita
+- **Status:** O nº 1204 tem correção desde 27/12/2026 (adendo no fim). Até ela chegar à `master`, está à espera do aceite do responsável; antes esta linha dizia "Aceita".
 - **Data:** 16/11/2026
 - **Numeração:** segue as ADR-01 a ADR-05 da tabela em [`docs/ARQUITETURA.md`](../ARQUITETURA.md#4-adrs).
 
@@ -41,3 +41,12 @@ Não se fecha nem se dispensa alerta pela API. Esta ADR só registra a decisão.
 - Se `minimatch`, `deepmerge` ou `@expo/fingerprint` passarem a aparecer no mapa de fontes do `npx expo export`.
 - Se sair correção sem versão maior (um `@expo/fingerprint` com `minimatch` 11 dentro do Expo 57, ou um `deepmerge` corrigido).
 - Na migração para o Expo SDK 58 (#97).
+
+## Adendo de 27/12/2026: o `minimatch` do Expo tem correção
+
+- **O que muda:** `overrides` no `mobile/package.json` põe o `minimatch` 11 no `@expo/fingerprint`. O nº 1204 fecha quando esta versão chegar à `master`, e outro alerta do mesmo pacote fecha junto. Até lá, ele fica **à espera do aceite do responsável**.
+- **Origem do registro antigo:** só a regra geral de 16/11/2026. O responsável não aceitou o alerta em particular.
+- **Por que dá:** o `@expo/fingerprint` só cria `Minimatch` e chama `match`. Em 27/12/2026, as funções do `@expo/fingerprint` 57 que usam o `minimatch` (`src/utils/Path.ts`), com os 37 padrões padrão dele e mais 6 de exemplo, deram o mesmo resultado em 400 mil caminhos com o 10.2.6 e com o 11.0.26.
+- **O risco era baixo:** o código do Expo registra que a falha não se aplica a ele, porque não muda o `optimizationLevel`.
+- **Só o CI prova:** a instalação pelo lock e os testes do app. O cálculo do `fingerprint` inteiro não foi rodado.
+- **Rever** quando o `@expo/fingerprint` pedir o `minimatch` 11: o `overrides` pode sair. Em 27/12/2026, nem o 0.23.1 pede.
