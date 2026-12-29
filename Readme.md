@@ -15,7 +15,7 @@
 
 Critérios, testes e medições: [docs/MVP.md](docs/MVP.md). O que falta: [issues abertas](https://github.com/douglasabnovato/aircnc/issues). Ciclos anteriores: [docs/HISTORICO.md](docs/HISTORICO.md). Documentação: [arquitetura](docs/ARQUITETURA.md), [plano de ação](docs/PLANO-DE-ACAO.md) e [publicação](docs/DEPLOY.md).
 
-Projeto de estudo (N1): 9 de 10 critérios aplicáveis atendidos. Finalizado: não. Em 26/12/2026, a `master` tinha 25 alertas abertos do Dependabot. As dependências desta versão corrigem 19 deles; ficam 4 do `mongodb`, que pedem o Mongoose 9, e 2 do `minimatch` do Expo.
+Projeto de estudo (N1): 9 de 10 critérios aplicáveis atendidos. Finalizado: não. As dependências desta versão corrigem a maior parte dos alertas do Dependabot. Ficam os do `mongodb`, que pedem o Mongoose 9, e os do `node-forge`, no app.
 
 ## 🧠 O que aprendi
 
@@ -67,7 +67,7 @@ Esse projeto foi desenvolvido com as seguintes tecnologias:
 
 ## 🚀 Como executar
 
-Requisitos: Node 20+, uma conta gratuita no MongoDB Atlas e o app Expo Go no celular.
+Requisitos: Node 22.13 ou mais novo dentro do 22, ou 24.3 ou mais novo, uma conta gratuita no MongoDB Atlas e o app Expo Go no celular.
 
 ```bash
 # API (http://localhost:3333)
