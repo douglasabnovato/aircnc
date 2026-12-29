@@ -35,7 +35,7 @@ Timebox: 60 min.
 
 | Ideia | O que levamos para o projeto | Fonte |
 |---|---|---|
-| Evitar conflito de agenda é a função central de um sistema de reservas de espaço | Virou a #91: a API recusa aprovar dois pedidos no mesmo spot e data | [Officely: booking system for coworking](https://getofficely.com/blog/booking-system-coworking-spaces), [Clearooms: desk booking features](https://clearooms.com/blog/desk-booking-software-features/) |
+| Evitar conflito de agenda é a função central de um sistema de reservas de espaço | Virou a #91: a API recusa aprovar dois pedidos no mesmo spot e data | Officely: booking system for coworking (fonte fora do ar em 29/12/2026), Clearooms: desk booking features (fonte fora do ar em 29/12/2026) |
 | Disponibilidade em tempo real e histórico para quem reserva | O tempo real já existe; o histórico do dev virou a #94 | [Offision: must-have features](https://offision.com/blog/2024/10/15/10-must-have-features-for-desk-booking-software-to-elevate-your-workplace/) |
 | No Socket.IO, o middleware confere o token só na conexão; conexões longas passam da validade | Virou a #93: desconectar quando o token vence | [Socket.IO: middlewares](https://socket.io/docs/v4/middlewares/) |
 
