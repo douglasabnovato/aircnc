@@ -47,23 +47,23 @@ describe("regras puras", () => {
 
 describe("sessão e spots", () => {
   test("login por e-mail e senha devolve token; e-mail inválido ou senha curta é recusado", async () => {
-    const ok = await request(app).post("/sessions").send({ email: "Empresa@Loggi.com ", password: "senha-forte-123" });
+    const ok = await request(app).post("/sessions").send({ email: "Empresa@Example.com ", password: "senha-forte-123" });
     assert.equal(ok.status, 200);
-    assert.equal(ok.body.user.email, "empresa@loggi.com");
+    assert.equal(ok.body.user.email, "empresa@example.com");
     assert.ok(ok.body.token);
     assert.equal(ok.body.user.passwordHash, undefined);
     const bad = await request(app).post("/sessions").send({ email: "x", password: "senha-forte-123" });
     assert.equal(bad.status, 400);
-    const curta = await request(app).post("/sessions").send({ email: "a@b.com", password: "123" });
+    const curta = await request(app).post("/sessions").send({ email: "a@example.com", password: "123" });
     assert.equal(curta.status, 400);
   });
 
   test("quem sabe só o e-mail não entra na conta de outra pessoa (antes bastava o e-mail)", async () => {
-    await request(app).post("/sessions").send({ email: "dona@spot.com", password: "senha-da-dona" });
-    const intruso = await request(app).post("/sessions").send({ email: "dona@spot.com", password: "outra-senha-1" });
+    await request(app).post("/sessions").send({ email: "dona@example.com", password: "senha-da-dona" });
+    const intruso = await request(app).post("/sessions").send({ email: "dona@example.com", password: "outra-senha-1" });
     assert.equal(intruso.status, 401);
     assert.equal(intruso.body.token, undefined);
-    const dona = await request(app).post("/sessions").send({ email: "dona@spot.com", password: "senha-da-dona" });
+    const dona = await request(app).post("/sessions").send({ email: "dona@example.com", password: "senha-da-dona" });
     assert.equal(dona.status, 200);
   });
 
@@ -73,7 +73,7 @@ describe("sessão e spots", () => {
   });
 
   test("cadastra spot com nome de arquivo aleatório, preço e techs normalizados", async () => {
-    const token = await login("dono@empresa.com");
+    const token = await login("dono@example.com");
     const r = await newSpot(token);
     assert.equal(r.status, 201, JSON.stringify(r.body));
     assert.deepEqual(r.body.techs, ["Node", "React"]);
@@ -86,7 +86,7 @@ describe("sessão e spots", () => {
   });
 
   test("recusa arquivo que não é imagem e campos inválidos", async () => {
-    const token = await login("dono@empresa.com");
+    const token = await login("dono@example.com");
     const txt = await request(app).post("/spots").set("Authorization", `Bearer ${token}`).field("company", "A").field("techs", "Go")
       .attach("thumbnail", Buffer.from("oi"), { filename: "a.html", contentType: "text/html" });
     assert.equal(txt.status, 400);
@@ -107,9 +107,9 @@ describe("sessão e spots", () => {
 describe("reservas", () => {
   let owner, dev, other, spotId, bookingId;
   before(async () => {
-    owner = await login("host@startup.com");
-    dev = await login("dev@gmail.com");
-    other = await login("intruso@gmail.com");
+    owner = await login("host@example.com");
+    dev = await login("dev@example.com");
+    other = await login("intruso@example.com");
     spotId = (await newSpot(owner, { company: "Startup", techs: "Elixir" })).body._id;
   });
 
@@ -120,7 +120,7 @@ describe("reservas", () => {
     assert.equal(r.body.date, "2026-10-10");
     bookingId = r.body._id;
     assert.equal(events[0][1], "booking_request");
-    assert.equal(events[0][2].user.email, "dev@gmail.com");
+    assert.equal(events[0][2].user.email, "dev@example.com");
     const past = await request(app).post(`/spots/${spotId}/bookings`).set("Authorization", `Bearer ${dev}`).send({ date: "01/01/2020" });
     assert.equal(past.status, 400);
     const dup = await request(app).post(`/spots/${spotId}/bookings`).set("Authorization", `Bearer ${dev}`).send({ date: "2026-10-10" });
@@ -146,7 +146,7 @@ describe("reservas", () => {
   });
 
   test("não aprova dois pedidos no mesmo spot e data; rejeitar continua possível", async () => {
-    const outro = await login("outro-dev@gmail.com");
+    const outro = await login("outro-dev@example.com");
     const r = await request(app).post(`/spots/${spotId}/bookings`).set("Authorization", `Bearer ${outro}`).send({ date: "10/10/2026" });
     assert.equal(r.status, 201, JSON.stringify(r.body));
     const dobro = await request(app).post(`/bookings/${r.body._id}/approvals`).set("Authorization", `Bearer ${owner}`);
@@ -175,9 +175,9 @@ describe("reservas", () => {
     const minhas = await request(app).get("/bookings/mine").set("Authorization", `Bearer ${dev}`);
     assert.equal(minhas.status, 200);
     assert.ok(minhas.body.some((b) => b.date === "2026-10-10" && b.approved === true && b.spot.company === "Startup"));
-    assert.ok(minhas.body.every((b) => b.user.email === "dev@gmail.com"));
+    assert.ok(minhas.body.every((b) => b.user.email === "dev@example.com"));
     const doDono = await request(app).get("/bookings/approved").set("Authorization", `Bearer ${owner}`);
-    assert.ok(doDono.body.some((b) => b.date === "2026-10-10" && b.user.email === "dev@gmail.com"));
+    assert.ok(doDono.body.some((b) => b.date === "2026-10-10" && b.user.email === "dev@example.com"));
     assert.ok(doDono.body.every((b) => b.approved === true));
     assert.deepEqual((await request(app).get("/bookings/approved").set("Authorization", `Bearer ${dev}`)).body, []);
     assert.equal((await request(app).get("/bookings/mine")).status, 401);
@@ -207,7 +207,7 @@ describe("tempo real", () => {
     assert.equal(err.message, "unauthorized");
     anon.close();
 
-    const token = await login("socket@teste.com");
+    const token = await login("socket@example.com");
     const { sub } = JSON.parse(Buffer.from(token.split(".")[1], "base64url"));
     const c = ioClient(url, { transports: ["websocket"], auth: { token }, reconnection: false });
     await new Promise((r) => c.on("connect", r));

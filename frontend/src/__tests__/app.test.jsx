@@ -29,17 +29,17 @@ const renderAt = (path) => render(<MemoryRouter initialEntries={[path]}><App /><
 
 describe("login", () => {
   it("entra com e-mail e senha e abre o painel", async () => {
-    routes["POST /sessions"] = [200, { user: { _id: "u1", email: "rh@loggi.com" }, token: "t1" }];
+    routes["POST /sessions"] = [200, { user: { _id: "u1", email: "rh@example.com" }, token: "t1" }];
     routes["GET /dashboard"] = [200, []];
     routes["GET /bookings/pending"] = [200, []];
     renderAt("/");
-    await userEvent.type(screen.getByLabelText(/E-MAIL/), "rh@loggi.com");
+    await userEvent.type(screen.getByLabelText(/E-MAIL/), "rh@example.com");
     await userEvent.type(screen.getByLabelText(/SENHA/), "senha-forte-123");
     await userEvent.click(screen.getByRole("button", { name: "Entrar" }));
     expect(await screen.findByText(/ainda não cadastrou spots/)).toBeTruthy();
     expect(JSON.parse(localStorage.getItem("aircnc.session")).token).toBe("t1");
     const [, opts] = globalThis.fetch.mock.calls.find(([u]) => String(u).endsWith("/sessions"));
-    expect(JSON.parse(opts.body)).toEqual({ email: "rh@loggi.com", password: "senha-forte-123" });
+    expect(JSON.parse(opts.body)).toEqual({ email: "rh@example.com", password: "senha-forte-123" });
   });
 
   it("mostra o erro da API no formulário", async () => {
@@ -56,39 +56,39 @@ describe("login", () => {
 });
 
 describe("painel", () => {
-  beforeEach(() => localStorage.setItem("aircnc.session", JSON.stringify({ token: "t", email: "rh@loggi.com" })));
+  beforeEach(() => localStorage.setItem("aircnc.session", JSON.stringify({ token: "t", email: "rh@example.com" })));
 
   it("carrega pedidos pendentes e aprova um deles", async () => {
     routes["GET /dashboard"] = [200, [{ _id: "s1", company: "Loggi", price: 79.9, techs: ["Node"], thumbnail_url: "http://x/a.jpg" }]];
-    routes["GET /bookings/pending"] = [200, [{ _id: "b1", date: "2026-10-10", user: { email: "dev@gmail.com" }, spot: { company: "Loggi" } }]];
+    routes["GET /bookings/pending"] = [200, [{ _id: "b1", date: "2026-10-10", user: { email: "dev@example.com" }, spot: { company: "Loggi" } }]];
     routes["POST /bookings/b1/approvals"] = [200, { _id: "b1", approved: true }];
     renderAt("/dashboard");
-    const pedido = (await screen.findByText("dev@gmail.com")).closest("li");
+    const pedido = (await screen.findByText("dev@example.com")).closest("li");
     expect(pedido.textContent).toContain("10/10/2026");
     expect(screen.getByText(/R\$\s?79,90\/dia/)).toBeTruthy();
     await userEvent.click(within(pedido).getByRole("button", { name: "ACEITAR" }));
-    await vi.waitFor(() => expect(screen.queryByText("dev@gmail.com")).toBeNull());
+    await vi.waitFor(() => expect(screen.queryByText("dev@example.com")).toBeNull());
     expect(screen.getByRole("status").textContent).toBe("Reserva aprovada.");
   });
 
   it("aprovação em dobro mostra o aviso da API e mantém o pedido na lista", async () => {
     routes["GET /dashboard"] = [200, []];
-    routes["GET /bookings/pending"] = [200, [{ _id: "b2", date: "2026-10-10", user: { email: "outro@gmail.com" }, spot: { company: "Loggi" } }]];
+    routes["GET /bookings/pending"] = [200, [{ _id: "b2", date: "2026-10-10", user: { email: "outro@example.com" }, spot: { company: "Loggi" } }]];
     routes["POST /bookings/b2/approvals"] = [409, { errors: ["Já existe uma reserva aprovada para este spot nesta data."] }];
     renderAt("/dashboard");
-    const pedido = (await screen.findByText("outro@gmail.com")).closest("li");
+    const pedido = (await screen.findByText("outro@example.com")).closest("li");
     await userEvent.click(within(pedido).getByRole("button", { name: "ACEITAR" }));
     expect((await screen.findByRole("alert")).textContent).toMatch(/Já existe uma reserva aprovada/);
-    expect(screen.getByText("outro@gmail.com")).toBeTruthy();
+    expect(screen.getByText("outro@example.com")).toBeTruthy();
   });
 });
 
 describe("respostas no painel", () => {
   const pedido = (id, email) => ({ _id: id, date: "2026-10-10", user: { email }, spot: { company: "Loggi" } });
   beforeEach(() => {
-    localStorage.setItem("aircnc.session", JSON.stringify({ token: "t", email: "rh@loggi.com" }));
+    localStorage.setItem("aircnc.session", JSON.stringify({ token: "t", email: "rh@example.com" }));
     routes["GET /dashboard"] = [200, []];
-    routes["GET /bookings/pending"] = [200, [pedido("b1", "dev@gmail.com")]];
+    routes["GET /bookings/pending"] = [200, [pedido("b1", "dev@example.com")]];
   });
 
   it("rejeitar pede confirmação, e cancelar não envia nada", async () => {
@@ -101,23 +101,23 @@ describe("respostas no painel", () => {
     await userEvent.click(screen.getByRole("button", { name: "REJEITAR" }));
     await userEvent.click(screen.getByRole("button", { name: "CONFIRMAR REJEIÇÃO" }));
     expect(await screen.findByText("Reserva rejeitada.")).toBeTruthy();
-    expect(screen.queryByText("dev@gmail.com")).toBeNull();
+    expect(screen.queryByText("dev@example.com")).toBeNull();
   });
 
   it("reserva aprovada aparece em Próximas reservas", async () => {
     routes["GET /bookings/pending"] = [200, []];
-    routes["GET /bookings/approved"] = [200, [pedido("b9", "vem@gmail.com")]];
+    routes["GET /bookings/approved"] = [200, [pedido("b9", "vem@example.com")]];
     renderAt("/dashboard");
     const lista = (await screen.findByRole("heading", { name: "Próximas reservas" })).closest("section");
-    expect(lista.textContent).toContain("10/10/2026 · Loggi · vem@gmail.com");
+    expect(lista.textContent).toContain("10/10/2026 · Loggi · vem@example.com");
   });
 
   it("ao reconectar, busca o pedido que chegou durante a queda", async () => {
     renderAt("/dashboard");
-    await screen.findByText("dev@gmail.com");
-    routes["GET /bookings/pending"] = [200, [pedido("b1", "dev@gmail.com"), pedido("b2", "novo@gmail.com")]];
+    await screen.findByText("dev@example.com");
+    routes["GET /bookings/pending"] = [200, [pedido("b1", "dev@example.com"), pedido("b2", "novo@example.com")]];
     act(() => socketHandlers.connect());
-    expect(await screen.findByText("novo@gmail.com")).toBeTruthy();
+    expect(await screen.findByText("novo@example.com")).toBeTruthy();
   });
 
   it("sessão vencida ao responder leva ao login com a explicação", async () => {
@@ -140,7 +140,7 @@ describe("respostas no painel", () => {
 
 describe("tempo real com token vencido", () => {
   beforeEach(() => {
-    localStorage.setItem("aircnc.session", JSON.stringify({ token: "t", email: "rh@loggi.com" }));
+    localStorage.setItem("aircnc.session", JSON.stringify({ token: "t", email: "rh@example.com" }));
     routes["GET /dashboard"] = [200, []];
     routes["GET /bookings/pending"] = [200, []];
   });
@@ -188,7 +188,7 @@ describe("falha de rede", () => {
   it("login sem servidor mostra aviso de conexão", async () => {
     offline();
     renderAt("/");
-    await userEvent.type(screen.getByLabelText(/E-MAIL/), "rh@loggi.com");
+    await userEvent.type(screen.getByLabelText(/E-MAIL/), "rh@example.com");
     await userEvent.type(screen.getByLabelText(/SENHA/), "senha-forte-123");
     await userEvent.click(screen.getByRole("button", { name: "Entrar" }));
     expect((await screen.findByRole("alert")).textContent).toMatch(/Não foi possível falar com o servidor/);
@@ -196,7 +196,7 @@ describe("falha de rede", () => {
   });
 
   it("painel sem servidor mostra o erro e não o estado vazio", async () => {
-    localStorage.setItem("aircnc.session", JSON.stringify({ token: "t", email: "rh@loggi.com" }));
+    localStorage.setItem("aircnc.session", JSON.stringify({ token: "t", email: "rh@example.com" }));
     offline();
     renderAt("/dashboard");
     expect((await screen.findByRole("alert")).textContent).toMatch(/Verifique sua conexão/);
