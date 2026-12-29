@@ -46,9 +46,9 @@ App móvel: Expo 57, React Native 0.86. O CI instala, testa e empacota para Andr
 Esse projeto foi desenvolvido com as seguintes tecnologias:
 
 - [Node.js](https://nodejs.org/en/)
-- [React](https://reactjs.org)
-- [React Native](https://facebook.github.io/react-native/)
-- [Expo](https://expo.io/)
+- [React](https://react.dev/)
+- [React Native](https://reactnative.dev/)
+- [Expo](https://expo.dev/)
 
 ## 🎨 Layout
 
@@ -108,4 +108,4 @@ Esse projeto está sob a licença MIT. Veja o arquivo [LICENSE](LICENSE.md) para
 
 :. Feito com ♥ by [Douglas A B Novato](https://www.linkedin.com/in/douglasabnovato/) :wave: 
 
-Fonte do Projeto: [Diego Fernandes - Rocketseat na Semana Omnistack 9.0](https://rocketseat.com.br/week-9/aulas)
+Fonte do Projeto: Diego Fernandes - Rocketseat na Semana Omnistack 9.0
