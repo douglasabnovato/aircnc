@@ -1,9 +1,11 @@
 /* Layout e rotas: login público, painel e cadastro só com sessão */
-import { Navigate, Route, Routes } from "react-router-dom";
+import { useEffect } from "react";
+import { Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import logo from "./assets/logo.svg";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import New from "./pages/New";
+import { SESSION_EXPIRED } from "./lib/api";
 import { getSession } from "./lib/session";
 import "./App.css";
 
@@ -13,6 +15,13 @@ function Private({ children }) {
 }
 
 export default function App() {
+  const navigate = useNavigate();
+  useEffect(() => {
+    const toLogin = () => navigate("/", { replace: true, state: { expired: true } });
+    window.addEventListener(SESSION_EXPIRED, toLogin);
+    return () => window.removeEventListener(SESSION_EXPIRED, toLogin);
+  }, [navigate]);
+
   return (
     <div className="container">
       <header>

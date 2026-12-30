@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Alert, StyleSheet, TextInput, TouchableOpacity, Text, ActivityIndicator } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { api } from "../lib/api";
+import { api, goToLogin } from "../lib/api";
 
 /* Máscara simples DD/MM/AAAA enquanto o usuário digita */
 function maskDate(text) {
@@ -22,10 +22,10 @@ export default function Book({ route, navigation }) {
     setBusy(true);
     try {
       await api(`/spots/${id}/bookings`, { method: "POST", body: { date } });
-      Alert.alert("Pedido enviado", `A empresa ${company} vai responder em breve.`);
+      Alert.alert("Pedido enviado", `A empresa ${company} vai responder. O resultado aparece em "Minhas reservas", na tela inicial.`);
       navigation.goBack();
     } catch (err) {
-      if (err.status === 401) navigation.replace("Login");
+      if (err.status === 401) return goToLogin(navigation);
       setError(err.message);
     } finally {
       setBusy(false);

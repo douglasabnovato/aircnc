@@ -15,7 +15,8 @@ async function main() {
   const server = http.createServer(app);
   realtime = attachRealtime(server, config);
   server.listen(config.port, () => console.log(`API em http://localhost:${config.port}`));
-  const stop = () => server.close(() => mongoose.disconnect().finally(() => process.exit(0)));
+  /* As conexões de tempo real ficam abertas: sem fechá-las, o server.close nunca termina. O io.close fecha também o HTTP */
+  const stop = () => realtime.io.close(() => mongoose.disconnect().finally(() => process.exit(0)));
   process.on("SIGTERM", stop);
   process.on("SIGINT", stop);
 }

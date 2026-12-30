@@ -34,6 +34,8 @@ flowchart TB
 | POST | /spots | Bearer | 201 spot (multipart `thumbnail`) |
 | GET | /dashboard | Bearer | meus spots |
 | GET | /bookings/pending | Bearer | pedidos pendentes dos meus spots |
+| GET | /bookings/approved | Bearer | reservas aprovadas nos meus spots, de hoje em diante |
+| GET | /bookings/mine | Bearer | reservas que eu pedi, com a resposta (até 50) |
 | POST | /spots/:id/bookings | Bearer | 201 reserva; 409 duplicada |
 | POST | /bookings/:id/approvals \| /rejections | Bearer (dono) | reserva; 403 / 409 |
 
@@ -45,7 +47,7 @@ Eventos Socket.IO: `booking_request` (para o dono) e `booking_response` (para o 
 |---|---|---|
 | users | email | único |
 | spots | thumbnail, company, price, techs, techsLower, user | user, techsLower |
-| bookings | date (AAAA-MM-DD), approved (null/true/false), user, spot | único (user, spot, date) |
+| bookings | date (AAAA-MM-DD), approved (null/true/false), user, spot | único (user, spot, date) e, entre as aprovadas, único (spot, date) |
 
 ## 4. ADRs
 
@@ -56,4 +58,4 @@ Eventos Socket.IO: `booking_request` (para o dono) e `booking_response` (para o 
 | ADR-03 | Validação de data só no servidor, aceitando DD/MM/AAAA | Uma regra para web e mobile | Validar em cada cliente |
 | ADR-04 | Uploads em disco com nome aleatório | Mantém o original; simples | Cloudinary (grátis) — no Render Free o disco é apagado a cada deploy |
 | ADR-05 | Expo SDK 57 + React Navigation 7 | SDK 43 não roda nos Expo Go atuais | Manter SDK 43 |
-| [ADR-06](adr/0006-aceitar-alertas-de-desenvolvimento-do-dependabot.md) | Aceitar os alertas de desenvolvimento do Dependabot (`minimatch` do `@expo/fingerprint` e `deepmerge` do `jest`) | Não entram no bundle do app nem no site; ordem do responsável de 16/11/2026 | `overrides` para o `minimatch` 11 (versão maior que o Expo 57 não aceita) |
+| [ADR-06](adr/0006-aceitar-alertas-de-desenvolvimento-do-dependabot.md) | Aceitar os alertas de desenvolvimento do Dependabot (`minimatch` do `@expo/fingerprint` e `deepmerge` do `jest`) | Não entram no bundle do app nem no site; a regra de 16/11/2026 é geral, sem aceite alerta por alerta | Adotada em 27/12/2026 para o `minimatch`: `overrides` para a versão 11 (adendo da ADR) |

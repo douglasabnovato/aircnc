@@ -4,7 +4,7 @@ import { View, StyleSheet, Text, FlatList, Image, TouchableOpacity } from "react
 import { useNavigation } from "@react-navigation/native";
 import { api, priceLabel } from "../lib/api";
 
-export default function SpotList({ tech }) {
+export default function SpotList({ tech, refresh = 0 }) {
   const navigation = useNavigation();
   const [spots, setSpots] = useState([]);
   const [status, setStatus] = useState("loading");
@@ -15,13 +15,13 @@ export default function SpotList({ tech }) {
       .then((list) => { if (alive) { setSpots(list); setStatus("ok"); } })
       .catch(() => alive && setStatus("error"));
     return () => { alive = false; };
-  }, [tech]);
+  }, [tech, refresh]);
 
   return (
     <View style={styles.container}>
       <Text style={styles.title} accessibilityRole="header">Empresas que usam <Text style={styles.bold}>{tech}</Text></Text>
       {status === "loading" && <Text style={styles.info}>Carregando…</Text>}
-      {status === "error" && <Text style={styles.info}>Não foi possível carregar. Puxe para tentar de novo mais tarde.</Text>}
+      {status === "error" && <Text style={styles.info}>Não foi possível carregar. Puxe a tela para baixo para tentar de novo.</Text>}
       {status === "ok" && spots.length === 0 && <Text style={styles.info}>Nenhum spot com {tech} por enquanto.</Text>}
       <FlatList
         style={styles.list}

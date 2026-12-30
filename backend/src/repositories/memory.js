@@ -50,10 +50,23 @@ function createMemoryRepos() {
         return populated(b);
       },
       async findById(bid) { return populated(bookings.get(bid)); },
-      async setApproved(bid, approved) { bookings.get(bid).approved = approved; return populated(bookings.get(bid)); },
+      /* Grava a resposta só se ainda não houver uma; devolve null se já houver */
+      async setApproved(bid, approved) {
+        const b = bookings.get(bid);
+        if (!b || b.approved !== null) return null;
+        b.approved = approved;
+        return populated(b);
+      },
       /* Já existe reserva aprovada neste spot e data (menos a própria)? */
       async approvedExists(sid, date, exceptId) { return [...bookings.values()].some((b) => b.spot === sid && b.date === date && b.approved === true && b._id !== exceptId); },
       async pendingForSpots(ids) { return [...bookings.values()].filter((b) => ids.includes(b.spot) && b.approved === null).map(populated); },
+      async approvedForSpots(ids, from) {
+        return [...bookings.values()].filter((b) => ids.includes(b.spot) && b.approved === true && b.date >= from)
+          .sort((a, b) => a.date.localeCompare(b.date)).map(populated);
+      },
+      async byUser(uid) {
+        return [...bookings.values()].filter((b) => b.user === uid).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 50).map(populated);
+      },
     },
   };
 }

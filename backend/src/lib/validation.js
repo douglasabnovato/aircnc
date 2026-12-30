@@ -26,14 +26,14 @@ function parseTechs(input) {
 }
 
 const session = z.object({
-  email: z.string().trim().toLowerCase().email("Informe um e-mail válido.").max(120),
+  email: z.string().trim().toLowerCase().email("Informe um e-mail válido.").max(120, "O e-mail pode ter no máximo 120 caracteres."),
   password: z.string({ error: "Informe a senha." }).min(8, "A senha precisa ter pelo menos 8 caracteres.").max(72, "A senha pode ter no máximo 72 caracteres."),
 });
 
 const spot = z.object({
   company: z.string().trim().min(1, "Informe o nome da empresa.").max(80, "Nome da empresa muito longo."),
   techs: z.string().transform(parseTechs).refine((l) => l.length > 0, "Informe ao menos uma tecnologia."),
-  price: z.union([z.literal(""), z.undefined(), z.coerce.number().min(0, "O valor não pode ser negativo.").max(100000)])
+  price: z.union([z.literal(""), z.undefined(), z.coerce.number({ error: "Informe o valor em reais." }).min(0, "O valor não pode ser negativo.").max(100000, "O valor pode ir até R$ 100.000,00.")])
     .transform((v) => (v === "" || v === undefined ? 0 : Math.round(v * 100) / 100)),
 });
 

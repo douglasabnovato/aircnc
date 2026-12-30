@@ -73,7 +73,7 @@ Recomendação para o lote (my-money-app, aircnc e instagram-feed): **um único 
 2. **Network Access → Add IP Address → Allow Access from Anywhere** (`0.0.0.0/0`), se ainda não existir.
 3. **Database → Connect → Drivers**: copiar a URI e acrescentar `/aircnc` antes do `?`.
 4. `cd /c/ambiente-projeto/ser-mvp/aircnc`
-5. Remover os arquivos substituídos no ciclo MVP:
+5. Remover os arquivos substituídos no ciclo MVP (feito em novembro de 2026; fica como registro, não rode de novo):
    ```bash
    git rm -r backend/src/controllers
    git rm backend/src/routes.js backend/src/config/upload.js backend/yarn.lock frontend/yarn.lock mobile/yarn.lock   # já feito em 06/11/2026
@@ -84,20 +84,20 @@ Recomendação para o lote (my-money-app, aircnc e instagram-feed): **um único 
 6. Opcional, **só se for começar com banco vazio**: tirar do Git as imagens antigas enviadas por usuários (no ar, os spots antigos ficariam sem imagem):
    `git rm -r --cached backend/uploads && echo "uploads/" >> backend/.gitignore`
 7. `cd backend && cp .env.example .env` e preencher `MONGODB_URI` (passo 3) e `AUTH_SECRET` (Etapa 0).
-8. `npm ci && npm test` (esperado: 13 testes passando).
+8. `npm ci && npm test` (esperado: todos passando; na primeira vez, baixa um MongoDB de teste).
 9. `npm run dev` e abrir `http://localhost:3333/health` (esperado: `{"status":"ok"}`). Encerrar com Ctrl+C.
-10. `cd ../frontend && npm ci && npm test && npm run build` (esperado: 5 testes passando e a pasta `build/` criada).
+10. `cd ../frontend && npm ci && npm test && npm run build` (esperado: todos passando e a pasta `build/` criada).
 11. `cd ../mobile && npm install` (atualiza o `node_modules` com o `babel-preset-expo`).
 
 ### Etapa 2 · Subir para o GitHub (branch `master`)
 
 1. `cd /c/ambiente-projeto/ser-mvp/aircnc`
-2. Ativar o CI: `mkdir -p .github/workflows && mv ci/github-actions-ci.yml .github/workflows/ci.yml && rmdir ci`
+2. CI: já está ativo em `.github/workflows/ci.yml`. **Não copie `ci/github-actions-ci.yml` por cima dele:** aquele arquivo é a versão antiga, sem o job `e2e`, que a `master` exige.
 3. `git status` (não podem aparecer `.env`, `node_modules/` nem `build/`)
 4. `git add -A`
 5. `git commit -m "feat(deploy): Node 22, URLs do Render fixadas no blueprint, preset do Babel no mobile, CI ativo e guia de deploy"`
 6. `git push origin master`
-7. No GitHub, aba **Actions**: os jobs `backend`, `frontend` e `mobile` precisam ficar verdes. O passo `npx expo install --check` consulta a internet e não pôde ser testado aqui; se só ele falhar, veja a mensagem (ele aponta versões de pacotes a alinhar). O deploy no Render não depende do CI.
+7. No GitHub, aba **Actions**: os jobs `backend`, `frontend` e `mobile` precisam ficar verdes. O deploy no Render não depende do CI.
 
 ### Etapa 3 · Criar os serviços no Render
 

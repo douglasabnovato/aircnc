@@ -96,6 +96,22 @@ describe("reservas com o repositório do MongoDB", () => {
   });
 });
 
+describe("resposta única e consultas", () => {
+  test("aceitar e rejeitar em paralelo grava só uma resposta; dev e dono veem o resultado", async () => {
+    const owner = await login("dona@resposta.test");
+    const dev = await login("dev@resposta.test");
+    const spotId = await newSpot(owner, "Resposta");
+    const { body } = await book(dev, spotId, "21/10/2026");
+    const respostas = await Promise.all([repos.bookings.setApproved(body._id, true), repos.bookings.setApproved(body._id, false)]);
+    assert.equal(respostas.filter(Boolean).length, 1);
+    const valeu = respostas.find(Boolean).approved;
+    const minhas = await request(app).get("/bookings/mine").set("Authorization", `Bearer ${dev}`);
+    assert.deepEqual(minhas.body.map((b) => [b._id, b.approved]), [[body._id, valeu]]);
+    const aprovadas = await request(app).get("/bookings/approved").set("Authorization", `Bearer ${owner}`);
+    assert.equal(aprovadas.body.length, valeu ? 1 : 0);
+  });
+});
+
 describe("índice de aprovação única", () => {
   test("o banco recusa a segunda aprovação mesmo sem a checagem da API (erro 11000 vira DUPLICATE)", async () => {
     const owner = await login("dona@indice.test");
@@ -106,6 +122,38 @@ describe("índice de aprovação única", () => {
     await assert.rejects(repos.bookings.setApproved(b.body._id, true), (err) => err.code === "DUPLICATE");
     const rejeitada = await repos.bookings.setApproved(b.body._id, false);
     assert.equal(rejeitada.approved, false, "rejeitar continua possível");
+  });
+});
+
+describe("contas e spots no banco", () => {
+  test("conta antiga sem senha recebe a primeira senha uma vez só, mesmo com dois pedidos juntos", async () => {
+    const { insertedId } = await User.collection.insertOne({ email: "antiga@conta.test" });
+    const id = String(insertedId);
+    const ganhou = await Promise.all([repos.users.claim(id, "resumo-1"), repos.users.claim(id, "resumo-2")]);
+    assert.deepEqual([...ganhou].sort(), [false, true]);
+    const gravada = (await repos.users.findByEmail("antiga@conta.test")).passwordHash;
+    assert.equal(gravada, ganhou[0] ? "resumo-1" : "resumo-2");
+    assert.equal(await repos.users.claim(id, "resumo-3"), false);
+    assert.equal((await repos.users.findById(id)).passwordHash, gravada);
+    assert.equal(await repos.users.findById("id-invalido"), null);
+    await assert.rejects(repos.users.create("antiga@conta.test", "resumo"), (err) => err.code === "DUPLICATE");
+  });
+
+  test("busca por tecnologia ignora maiúsculas, traz o mais novo primeiro e não expõe o campo interno", async () => {
+    const dona = await repos.users.create("dona@spots.test", "resumo");
+    const outra = await repos.users.create("outra@spots.test", "resumo");
+    const novo = (company, techs, user) => repos.spots.create({ thumbnail: "a.png", company, techs, price: 10, user: user._id });
+    const primeiro = await novo("Primeiro", ["Haskell", "SQL"], dona);
+    await new Promise((ok) => setTimeout(ok, 5));
+    await novo("Segundo", ["haskell"], outra);
+    const achados = await repos.spots.byTech("HASKELL");
+    assert.deepEqual(achados.map((s) => s.company), ["Segundo", "Primeiro"]);
+    assert.ok(achados.every((s) => !("techsLower" in s) && !("__v" in s)));
+    assert.deepEqual(achados[1].techs, ["Haskell", "SQL"], "a escrita original fica");
+    assert.deepEqual(await repos.spots.byTech("cobol"), []);
+    assert.deepEqual((await repos.spots.byOwner(dona._id)).map((s) => s._id), [primeiro._id]);
+    assert.equal((await repos.spots.findById(primeiro._id)).company, "Primeiro");
+    assert.equal(await repos.spots.findById("id-invalido"), null);
   });
 });
 /* Fim de mongo.test.js */

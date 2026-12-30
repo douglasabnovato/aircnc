@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api } from "../../lib/api";
+import { parsePrice, priceLabel } from "../../lib/format";
 import camera from "../../assets/camera.svg";
 import "./styles.css";
 
@@ -15,7 +16,8 @@ export function validateSpot({ thumbnail, company, techs, price }) {
   if (thumbnail.size > MAX) return "A imagem deve ter no máximo 2 MB.";
   if (!company.trim()) return "Informe o nome da empresa.";
   if (!techs.split(",").some((t) => t.trim())) return "Informe ao menos uma tecnologia.";
-  if (price.trim() && !(Number(price.replace(",", ".")) >= 0)) return "Informe o valor em reais (ex.: 80 ou 79,90).";
+  if (price.trim() && Number.isNaN(parsePrice(price))) return "Informe o valor em reais (ex.: 80, 79,90 ou 1.500,00).";
+  if (parsePrice(price) > 100000) return "O valor pode ir até R$ 100.000,00.";
   return "";
 }
 
@@ -41,7 +43,7 @@ export default function New() {
     data.append("thumbnail", thumbnail);
     data.append("company", company.trim());
     data.append("techs", techs);
-    data.append("price", price.trim().replace(",", "."));
+    data.append("price", price.trim() ? String(parsePrice(price)) : "");
     setBusy(true);
     try {
       await api("/spots", { method: "POST", body: data });
@@ -68,7 +70,8 @@ export default function New() {
       <input id="techs" placeholder="Quais tecnologias usam?" value={techs} onChange={(e) => setTechs(e.target.value)} />
 
       <label htmlFor="price">VALOR DA DIÁRIA <span>(em branco para GRATUITO)</span></label>
-      <input id="price" inputMode="decimal" placeholder="Valor cobrado por dia" value={price} onChange={(e) => setPrice(e.target.value)} />
+      <input id="price" inputMode="decimal" placeholder="Valor cobrado por dia" value={price} onChange={(e) => setPrice(e.target.value)} aria-describedby="price-read" />
+      <p id="price-read" className="hint">{price.trim() && !Number.isNaN(parsePrice(price)) ? `Vai aparecer como ${priceLabel(parsePrice(price))}.` : ""}</p>
 
       {error && <p className="error" role="alert">{error}</p>}
       <button type="submit" className="btn" disabled={busy}>{busy ? "Cadastrando…" : "Cadastrar"}</button>

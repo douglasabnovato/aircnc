@@ -16,11 +16,24 @@ export async function api(path, { method = "GET", body } = {}) {
   }
   const data = await res.json().catch(() => null);
   if (!res.ok) {
+    /* Token vencido: sem apagá-lo, o Login encontraria a sessão guardada e voltaria sozinho para a lista */
+    if (res.status === 401 && token) await AsyncStorage.removeItem("token");
     const err = new Error(data?.errors?.join(" ") || "Algo deu errado. Tente novamente.");
     err.status = res.status;
     throw err;
   }
   return data;
+}
+
+/* Volta ao login sem deixar telas empilhadas atrás, com a explicação */
+export function goToLogin(navigation) {
+  navigation.reset({ index: 0, routes: [{ name: "Login", params: { notice: "Sua sessão venceu. Entre de novo para continuar." } }] });
+}
+
+/* Situação de uma reserva pedida pelo dev */
+export function bookingStatus(approved) {
+  if (approved === true) return "Aprovada";
+  return approved === false ? "Rejeitada" : "Esperando resposta";
 }
 
 /* Tecnologias digitadas → lista sem vazios e sem duplicados */

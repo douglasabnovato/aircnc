@@ -69,9 +69,11 @@ test("empresa cadastra spot e aprova a reserva pedida pelo app", async ({ page, 
   await expect(page.getByRole("alert")).toHaveText(/Já existe uma reserva aprovada/);
   await expect(pedido2).toBeVisible();
   await pedido2.getByRole("button", { name: "REJEITAR" }).click();
+  await pedido2.getByRole("button", { name: "CONFIRMAR REJEIÇÃO" }).click();
   await expect(pedido2).toHaveCount(0);
 
   await page.reload();
+  await expect(page.locator(".approved li")).toContainText(`dev1-${run}@demo.test`);
   await expect(page.locator(".spot-list li").filter({ hasText: "Loggi Demo" })).toBeVisible();
   await expect(page.locator(".notifications li")).toHaveCount(0);
 });

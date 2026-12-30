@@ -162,6 +162,27 @@ describe("reservas", () => {
     assert.equal(nao.status, 200);
   });
 
+  test("aceitar e rejeitar a mesma reserva ao mesmo tempo: só a primeira resposta vale", async () => {
+    const r = await request(app).post(`/spots/${spotId}/bookings`).set("Authorization", `Bearer ${dev}`).send({ date: "20/10/2026" });
+    events.length = 0;
+    const respostas = await Promise.all(["approvals", "rejections"].map((k) =>
+      request(app).post(`/bookings/${r.body._id}/${k}`).set("Authorization", `Bearer ${owner}`)));
+    assert.deepEqual(respostas.map((x) => x.status).sort(), [200, 409]);
+    assert.equal(events.filter((e) => e[1] === "booking_response").length, 1);
+  });
+
+  test("dev vê a resposta depois, e o dono vê quem vem; cada um só o que é seu", async () => {
+    const minhas = await request(app).get("/bookings/mine").set("Authorization", `Bearer ${dev}`);
+    assert.equal(minhas.status, 200);
+    assert.ok(minhas.body.some((b) => b.date === "2026-10-10" && b.approved === true && b.spot.company === "Startup"));
+    assert.ok(minhas.body.every((b) => b.user.email === "dev@gmail.com"));
+    const doDono = await request(app).get("/bookings/approved").set("Authorization", `Bearer ${owner}`);
+    assert.ok(doDono.body.some((b) => b.date === "2026-10-10" && b.user.email === "dev@gmail.com"));
+    assert.ok(doDono.body.every((b) => b.approved === true));
+    assert.deepEqual((await request(app).get("/bookings/approved").set("Authorization", `Bearer ${dev}`)).body, []);
+    assert.equal((await request(app).get("/bookings/mine")).status, 401);
+  });
+
   test("dono não reserva o próprio spot; spot inexistente responde 404", async () => {
     const own = await request(app).post(`/spots/${spotId}/bookings`).set("Authorization", `Bearer ${owner}`).send({ date: "10/10/2026" });
     assert.equal(own.status, 400);

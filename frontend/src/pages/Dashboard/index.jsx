@@ -1,8 +1,8 @@
 /* Painel da empresa: pedidos de reserva (carregados e em tempo real) e spots cadastrados */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { io } from "socket.io-client";
-import { api, API_URL } from "../../lib/api";
+import { api, API_URL, expireSession } from "../../lib/api";
 import { clearSession, getSession } from "../../lib/session";
 import { dateBR, priceLabel } from "../../lib/format";
 import "./styles.css";
@@ -11,32 +11,69 @@ export default function Dashboard() {
   const navigate = useNavigate();
   const [spots, setSpots] = useState([]);
   const [requests, setRequests] = useState([]);
+  const [approved, setApproved] = useState([]);
+  const [busy, setBusy] = useState(null);
+  const [confirming, setConfirming] = useState(null);
+  /* Pedidos que chegaram durante uma carga e pedidos já respondidos: a resposta da carga pode ser mais velha que eles */
+  const arrived = useRef([]);
+  const answered = useRef(new Set());
   const [state, setState] = useState({ loading: true, error: "", notice: "" });
 
   /* Sai da conta e volta ao login */
   const logout = useCallback(() => { clearSession(); navigate("/"); }, [navigate]);
 
+  /* Pedidos pendentes e reservas aprovadas, juntando o que chegou enquanto a API respondia */
+  const loadBookings = useCallback(async () => {
+    arrived.current = [];
+    const [pending, coming] = await Promise.all([api("/bookings/pending"), api("/bookings/approved")]);
+    const extra = arrived.current.filter((b) => !pending.some((p) => p._id === b._id));
+    setRequests([...pending, ...extra].filter((b) => !answered.current.has(b._id)));
+    setApproved(coming);
+  }, []);
+
+  /* Carga completa do painel; o 401 já leva ao login em lib/api.js */
+  const load = useCallback(async () => {
+    setState((st) => ({ ...st, loading: true, error: "", failed: false }));
+    try {
+      const [s] = await Promise.all([api("/dashboard"), loadBookings()]);
+      setSpots(s);
+      setState((st) => ({ ...st, loading: false }));
+    } catch (err) {
+      setState({ loading: false, error: err.message, notice: "", failed: true });
+    }
+  }, [loadBookings]);
+
   useEffect(() => {
-    let alive = true;
-    Promise.all([api("/dashboard"), api("/bookings/pending")])
-      .then(([s, r]) => { if (alive) { setSpots(s); setRequests(r); setState((st) => ({ ...st, loading: false })); } })
-      .catch((err) => { if (!alive) return; if (err.status === 401) logout(); else setState({ loading: false, error: err.message, notice: "" }); });
+    load();
     const socket = io(API_URL, { auth: { token: getSession()?.token } });
-    socket.on("booking_request", (b) => setRequests((list) => (list.some((x) => x._id === b._id) ? list : [...list, b])));
+    socket.on("booking_request", (b) => {
+      arrived.current.push(b);
+      setRequests((list) => (list.some((x) => x._id === b._id) ? list : [...list, b]));
+    });
+    /* Na volta de uma queda, busca o que chegou enquanto a conexão estava fora */
+    socket.on("connect", () => { loadBookings().catch(() => undefined); });
     /* Token vencido: o servidor encerra o tempo real (ou recusa a conexão) e o painel volta ao login */
-    socket.on("session_expired", logout);
-    socket.on("connect_error", (err) => { if (err?.message === "unauthorized") logout(); });
-    return () => { alive = false; socket.disconnect(); };
-  }, [logout]);
+    socket.on("session_expired", expireSession);
+    socket.on("connect_error", (err) => { if (err?.message === "unauthorized") expireSession(); });
+    return () => { socket.disconnect(); };
+  }, [load, loadBookings]);
 
   /* Aprova ou rejeita um pedido e o remove da lista */
   async function answer(id, kind) {
+    setBusy(id);
     try {
       await api(`/bookings/${id}/${kind}`, { method: "POST" });
+      answered.current.add(id);
       setRequests((list) => list.filter((r) => r._id !== id));
       setState((st) => ({ ...st, error: "", notice: kind === "approvals" ? "Reserva aprovada." : "Reserva rejeitada." }));
+      loadBookings().catch(() => undefined);
     } catch (err) {
       setState((st) => ({ ...st, error: err.message, notice: "" }));
+      /* 409: respondida em outra aba ou data já ocupada; a lista da API diz qual */
+      if (err.status === 409) loadBookings().catch(() => undefined);
+    } finally {
+      setBusy(null);
+      setConfirming(null);
     }
   }
 
@@ -46,8 +83,9 @@ export default function Dashboard() {
         <h1>Meus spots</h1>
         <button type="button" className="link" onClick={logout}>Sair ({getSession()?.email})</button>
       </div>
-      <p className="sr-only" role="status">{state.notice}</p>
+      <p className="notice" role="status">{state.notice}</p>
       {state.error && <p className="error" role="alert">{state.error}</p>}
+      {state.failed && <button type="button" className="retry" onClick={load}>Tentar de novo</button>}
 
       {requests.length > 0 && (
         <section aria-labelledby="req-title">
@@ -56,10 +94,24 @@ export default function Dashboard() {
             {requests.map((r) => (
               <li key={r._id}>
                 <p><strong>{r.user?.email}</strong> está solicitando uma reserva em <strong>{r.spot?.company}</strong> para a data <strong>{dateBR(r.date)}</strong>.</p>
-                <button type="button" className="accept" onClick={() => answer(r._id, "approvals")}>ACEITAR</button>
-                <button type="button" className="reject" onClick={() => answer(r._id, "rejections")}>REJEITAR</button>
+                {confirming === r._id && <p id={`warn-${r._id}`}>Rejeitar é definitivo: a pessoa não poderá pedir esta data de novo.</p>}
+                {/* Na confirmação, "CANCELAR" ocupa o lugar de "REJEITAR": um toque duplo não rejeita sem querer */}
+                {confirming === r._id
+                  ? <button key="confirm" type="button" className="reject" disabled={busy === r._id} aria-describedby={`warn-${r._id}`} onClick={() => answer(r._id, "rejections")}>CONFIRMAR REJEIÇÃO</button>
+                  : <button key="accept" type="button" className="accept" disabled={busy === r._id} onClick={() => answer(r._id, "approvals")}>ACEITAR</button>}
+                <button key="reject" type="button" className="reject" disabled={busy === r._id} aria-describedby={confirming === r._id ? `warn-${r._id}` : undefined}
+                  onClick={() => setConfirming(confirming === r._id ? null : r._id)}>{confirming === r._id ? "CANCELAR" : "REJEITAR"}</button>
               </li>
             ))}
+          </ul>
+        </section>
+      )}
+
+      {approved.length > 0 && (
+        <section aria-labelledby="ok-title" className="approved">
+          <h2 id="ok-title">Próximas reservas</h2>
+          <ul>
+            {approved.map((r) => <li key={r._id}><strong>{dateBR(r.date)}</strong> · {r.spot?.company} · {r.user?.email}</li>)}
           </ul>
         </section>
       )}

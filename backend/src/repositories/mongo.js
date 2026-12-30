@@ -55,16 +55,26 @@ function createMongoRepos() {
         }
       },
       async findById(id) { return populated(id).catch(() => null); },
-      /* Aprovação em dobro que escapou da checagem (corrida) bate no índice parcial e vira DUPLICATE */
+      /* Grava a resposta só se ainda não houver uma (null se já houver): aceitar e rejeitar ao mesmo tempo não grava os dois.
+         Aprovação em dobro que escapou da checagem (corrida) bate no índice parcial e vira DUPLICATE */
       async setApproved(id, approved) {
-        try { await Booking.updateOne({ _id: id }, { approved }); }
+        let r;
+        try { r = await Booking.updateOne({ _id: id, approved: null }, { approved }); }
         catch (err) { if (err.code === 11000) { const e = new Error("duplicate"); e.code = "DUPLICATE"; throw e; } throw err; }
-        return populated(id);
+        return r.matchedCount === 1 ? populated(id) : null;
       },
       /* Já existe reserva aprovada neste spot e data (menos a própria)? */
       async approvedExists(spotId, date, exceptId) { return Boolean(await Booking.exists({ spot: spotId, date, approved: true, _id: { $ne: exceptId } })); },
       async pendingForSpots(spotIds) {
         const list = await Booking.find({ spot: { $in: spotIds }, approved: null }).sort({ createdAt: 1 }).select("_id").lean();
+        return Promise.all(list.map((b) => populated(b._id)));
+      },
+      async approvedForSpots(spotIds, from) {
+        const list = await Booking.find({ spot: { $in: spotIds }, approved: true, date: { $gte: from } }).sort({ date: 1 }).select("_id").lean();
+        return Promise.all(list.map((b) => populated(b._id)));
+      },
+      async byUser(userId) {
+        const list = await Booking.find({ user: userId }).sort({ date: -1 }).limit(50).select("_id").lean();
         return Promise.all(list.map((b) => populated(b._id)));
       },
     },
