@@ -35,6 +35,8 @@ Fluxo principal percorrido no navegador com Playwright e job `e2e` no CI (#92); 
 
 ## Histórico
 
+- 31/12/2026, 01h30: 18 alertas abertos do Dependabot: 14 do `node-forge`, no app, e 4 do `mongodb`, na API. O GitHub abriu mais depois da publicação de 30/12. Critério 9: segue Parcial.
+- 29/12/2026, 00h19: 30 alertas abertos do Dependabot. Desde 26/12 entraram 2 do `semver` e 3 do `node-forge` (nº 1239 a 1241). Esta versão corrige 23; ficam os 4 do `mongodb`, que pedem o Mongoose 9, e os 3 do `node-forge`, na ferramenta do Expo, que pedem a 1.5.0. Critério 9: segue Parcial.
 - 27/12/2026: `overrides` do `minimatch` 11 no `@expo/fingerprint` corrige os 2 alertas do `minimatch` do Expo, um deles o nº 1204. Esta versão corrige 21 dos 25; ficam os 4 do `mongodb`. Critério 9: segue Parcial.
 - 26/12/2026: 25 alertas abertos do Dependabot, 24 sem decisão (20 de produção e 4 de desenvolvimento; 2 críticos), os mesmos de 21/12. Critério 9: segue Parcial. Esta versão corrige 19 dos 25 nos 3 `package-lock.json`; ficam 4 do `mongodb`, que pedem o Mongoose 9, e 2 do `minimatch` do Expo (o nº 1204 está na ADR-06). Entram as correções da leitura do código, o fundo e os espaços de exemplo com ilustrações próprias e as telas novas no README. Resumo e Finalizado sem mudança.
 - 25/12/2026, 21h49: correções compatíveis nos 3 `package-lock.json` e cartão de compartilhamento, só na branch de trabalho. Dos 25 alertas abertos, saem 19 quando isso chegar à `master`; ficam 4 do `mongodb`, que pedem o Mongoose 9, e 2 do `minimatch` do Expo (o nº 1204 está na ADR-06). O critério 9 segue Parcial.
