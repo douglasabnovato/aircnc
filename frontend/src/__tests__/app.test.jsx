@@ -55,6 +55,28 @@ describe("login", () => {
   });
 });
 
+describe("demonstração", () => {
+  it("mostra o painel sem conta, responde aos pedidos e não chama a API", async () => {
+    renderAt("/");
+    await userEvent.click(screen.getByRole("link", { name: "Ver uma demonstração" }));
+    expect(await screen.findByText(/as pessoas são inventadas/)).toBeTruthy();
+    expect(await screen.findByText("Empresa Exemplo", { selector: ".spot-list strong" })).toBeTruthy();
+    const pedido = screen.getByText("ana@example.com").closest("li");
+    await userEvent.click(within(pedido).getByRole("button", { name: "ACEITAR" }));
+    expect(await screen.findByText("Reserva aprovada.")).toBeTruthy();
+    expect(await within(screen.getByRole("region", { name: "Próximas reservas" })).findByText(/ana@example.com/)).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: "REJEITAR" }));
+    await userEvent.click(screen.getByRole("button", { name: "CONFIRMAR REJEIÇÃO" }));
+    expect(await screen.findByText("Reserva rejeitada.")).toBeTruthy();
+    expect(screen.queryByText("rui@example.com")).toBeNull();
+    expect(globalThis.fetch).not.toHaveBeenCalled();
+    expect(Object.keys(socketHandlers)).toEqual([]);
+    expect(localStorage.length).toBe(0);
+    await userEvent.click(screen.getByRole("link", { name: "Sair da demonstração" }));
+    expect(screen.getByRole("button", { name: "Entrar" })).toBeTruthy();
+  });
+});
+
 describe("painel", () => {
   beforeEach(() => localStorage.setItem("aircnc.session", JSON.stringify({ token: "t", email: "rh@example.com" })));
 

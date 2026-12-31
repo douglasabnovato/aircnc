@@ -1,6 +1,6 @@
 /* Tela de entrada: e-mail e senha da empresa (e-mail novo cria a conta) */
 import { useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { api } from "../../lib/api";
 import { saveSession } from "../../lib/session";
 
@@ -43,6 +43,7 @@ export default function Login() {
         {error && <p id="login-error" className="error" role="alert">{error}</p>}
         <button className="btn" type="submit" disabled={busy}>{busy ? "Entrando…" : "Entrar"}</button>
       </form>
+      <Link to="/demonstracao" className="btn-secondary">Ver uma demonstração</Link>
     </>
   );
 }

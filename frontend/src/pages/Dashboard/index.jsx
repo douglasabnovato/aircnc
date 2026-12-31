@@ -7,7 +7,9 @@ import { clearSession, getSession } from "../../lib/session";
 import { dateBR, priceLabel } from "../../lib/format";
 import "./styles.css";
 
-export default function Dashboard() {
+/* Com `demo`, as chamadas vão para os dados inventados, e o tempo real fica desligado */
+export default function Dashboard({ demo }) {
+  const call = demo || api;
   const navigate = useNavigate();
   const [spots, setSpots] = useState([]);
   const [requests, setRequests] = useState([]);
@@ -25,26 +27,27 @@ export default function Dashboard() {
   /* Pedidos pendentes e reservas aprovadas, juntando o que chegou enquanto a API respondia */
   const loadBookings = useCallback(async () => {
     arrived.current = [];
-    const [pending, coming] = await Promise.all([api("/bookings/pending"), api("/bookings/approved")]);
+    const [pending, coming] = await Promise.all([call("/bookings/pending"), call("/bookings/approved")]);
     const extra = arrived.current.filter((b) => !pending.some((p) => p._id === b._id));
     setRequests([...pending, ...extra].filter((b) => !answered.current.has(b._id)));
     setApproved(coming);
-  }, []);
+  }, [call]);
 
   /* Carga completa do painel; o 401 já leva ao login em lib/api.js */
   const load = useCallback(async () => {
     setState((st) => ({ ...st, loading: true, error: "", failed: false }));
     try {
-      const [s] = await Promise.all([api("/dashboard"), loadBookings()]);
+      const [s] = await Promise.all([call("/dashboard"), loadBookings()]);
       setSpots(s);
       setState((st) => ({ ...st, loading: false }));
     } catch (err) {
       setState({ loading: false, error: err.message, notice: "", failed: true });
     }
-  }, [loadBookings]);
+  }, [call, loadBookings]);
 
   useEffect(() => {
     load();
+    if (demo) return undefined;
     const socket = io(API_URL, { auth: { token: getSession()?.token } });
     socket.on("booking_request", (b) => {
       arrived.current.push(b);
@@ -56,13 +59,13 @@ export default function Dashboard() {
     socket.on("session_expired", expireSession);
     socket.on("connect_error", (err) => { if (err?.message === "unauthorized") expireSession(); });
     return () => { socket.disconnect(); };
-  }, [load, loadBookings]);
+  }, [demo, load, loadBookings]);
 
   /* Aprova ou rejeita um pedido e o remove da lista */
   async function answer(id, kind) {
     setBusy(id);
     try {
-      await api(`/bookings/${id}/${kind}`, { method: "POST" });
+      await call(`/bookings/${id}/${kind}`, { method: "POST" });
       answered.current.add(id);
       setRequests((list) => list.filter((r) => r._id !== id));
       setState((st) => ({ ...st, error: "", notice: kind === "approvals" ? "Reserva aprovada." : "Reserva rejeitada." }));
@@ -81,7 +84,9 @@ export default function Dashboard() {
     <>
       <div className="toolbar">
         <h1>Meus spots</h1>
-        <button type="button" className="link" onClick={logout}>Sair ({getSession()?.email})</button>
+        {demo
+          ? <Link to="/" className="link">Sair da demonstração</Link>
+          : <button type="button" className="link" onClick={logout}>Sair ({getSession()?.email})</button>}
       </div>
       <p className="notice" role="status">{state.notice}</p>
       {state.error && <p className="error" role="alert">{state.error}</p>}
@@ -130,7 +135,7 @@ export default function Dashboard() {
           ))}
         </ul>
       )}
-      <Link to="/new" className="btn">Cadastrar novo spot</Link>
+      {demo ? <Link to="/" className="btn">Criar conta e cadastrar spot</Link> : <Link to="/new" className="btn">Cadastrar novo spot</Link>}
     </>
   );
 }
