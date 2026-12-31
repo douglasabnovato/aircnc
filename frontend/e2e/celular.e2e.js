@@ -73,4 +73,18 @@ test("empresa cadastra spot e responde aos pedidos pelo toque", async ({ page, r
     await expect(pedido).toHaveCount(0);
   }
 });
+
+test("demonstração sem conta: abre pelo toque, sem falar com a API", async ({ page }) => {
+  const chamadas = [];
+  page.on("request", (r) => { if (r.url().startsWith(API)) chamadas.push(r.url()); });
+  await page.goto("/");
+  await confereTela(page, "entrada");
+  await page.getByRole("link", { name: "Ver uma demonstração" }).tap();
+  await expect(page.locator(".notifications li")).toHaveCount(2);
+  await confereTela(page, "demonstração");
+  await page.getByRole("button", { name: "ACEITAR" }).first().tap();
+  await expect(page.getByRole("status").filter({ hasText: "Reserva aprovada." })).toBeAttached();
+  await expect(page.locator(".approved li")).toHaveCount(2);
+  expect(chamadas).toEqual([]);
+});
 /* Fim de celular.e2e.js */
